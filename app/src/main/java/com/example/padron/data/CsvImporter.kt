@@ -1,6 +1,7 @@
 package com.example.padron.data
 
 import android.content.Context
+import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
@@ -9,42 +10,53 @@ import java.io.InputStreamReader
 object CsvImporter {
     suspend fun importFromAssets(context: Context, database: AppDatabase, fileName: String) {
         withContext(Dispatchers.IO) {
-            if (database.electorDao().getCount() > 0) return@withContext
-
-            val electores = mutableListOf<Elector>()
             try {
+                if (database.electorDao().getCount() > 0) return@withContext
+
                 val inputStream = context.assets.open(fileName)
-                val reader = BufferedReader(InputStreamReader(inputStream))
-                var line: String? = reader.readLine() // Skip header if exists
+                val reader = BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8))
                 
-                // Assuming CSV format: cedula,apellidos,nombres,distrito,localVotacion
-                // Or similar. We'll adjust based on the file provided.
+                // Read header
+                reader.readLine()
+                
+                val electores = mutableListOf<Elector>()
+                var line: String?
                 
                 while (reader.readLine().also { line = it } != null) {
-                    val tokens = line?.split(",") ?: continue
+                    val currentLine = line ?: continue
+                    if (currentLine.isBlank()) continue
+                    
+                    val tokens = currentLine.split(",")
                     if (tokens.size >= 10) {
-                        electores.add(
-                            Elector(
-                                cedula = tokens[0].trim(),
-                                apellidos = tokens[1].trim(),
-                                nombres = tokens[2].trim(),
-                                sexo = tokens[3].trim(),
-                                fecNac = tokens[4].trim(),
-                                distrito = tokens[5].trim(),
-                                localVotacion = tokens[6].trim(),
-                                mesa = tokens[7].trim(),
-                                orden = tokens[8].trim(),
-                                desVoto = tokens[9].trim()
+                        val cleanCedula = tokens[0].replace("\uFEFF", "").replace(".", "").trim()
+                        if (cleanCedula.isNotEmpty()) {
+                            electores.add(
+                                Elector(
+                                    cedula = cleanCedula,
+                                    apellidos = tokens[1].trim(),
+                                    nombres = tokens[2].trim(),
+                                    sexo = tokens[3].trim(),
+                                    fecNac = tokens[4].trim(),
+                                    distrito = tokens[5].trim(),
+                                    localVotacion = tokens[6].trim(),
+                                    mesa = tokens[7].trim(),
+                                    orden = tokens[8].trim(),
+                                    desVoto = tokens[9].trim()
+                                )
                             )
-                        )
+                        }
                     }
                     if (electores.size >= 1000) {
-                        database.electorDao().insertAll(electores)
+                        database.withTransaction {
+                            database.electorDao().insertAll(electores)
+                        }
                         electores.clear()
                     }
                 }
                 if (electores.isNotEmpty()) {
-                    database.electorDao().insertAll(electores)
+                    database.withTransaction {
+                        database.electorDao().insertAll(electores)
+                    }
                 }
                 reader.close()
             } catch (e: Exception) {

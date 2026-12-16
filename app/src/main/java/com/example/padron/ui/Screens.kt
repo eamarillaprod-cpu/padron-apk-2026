@@ -128,7 +128,7 @@ fun ResultScreen(
     lastCedula: String,
     onShare: () -> Unit,
     onNewSearch: () -> Unit,
-    onVerifyOnWhatsApp: (String) -> Unit
+    onOpenTsjePadron: () -> Unit
 ) {
     val scrollState = rememberScrollState()
     
@@ -153,13 +153,9 @@ fun ResultScreen(
             ResultItem("Cédula", elector.cedula)
             ResultItem("Apellidos", elector.apellidos)
             ResultItem("Nombres", elector.nombres)
-            ResultItem("Sexo", elector.sexo)
-            ResultItem("Fecha de Nacimiento", elector.fecNac)
-            ResultItem("Distrito", elector.distrito)
             ResultItem("Local de Votación", elector.localVotacion)
             ResultItem("Mesa", elector.mesa)
             ResultItem("Orden", elector.orden)
-            ResultItem("Tipo de Voto", elector.desVoto)
             
             Spacer(modifier = Modifier.height(32.dp))
             
@@ -182,7 +178,7 @@ fun ResultScreen(
             }
         } else {
             Text(
-                text = "El elector no vota en Itauguá, o no está registrado. ¿Desea que se verifique cuál es el estado del mismo?",
+                text = "El elector no figura en el padrón de Itauguá. Si no se encuentra en este padrón, puede dirigirse a la página oficial del TSJE para realizar la consulta correspondiente.",
                 color = Color.Black,
                 fontSize = 18.sp,
                 textAlign = TextAlign.Center,
@@ -191,25 +187,22 @@ fun ResultScreen(
             
             Spacer(modifier = Modifier.height(32.dp))
             
-            Row(
+            Button(
+                onClick = onOpenTsjePadron,
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
             ) {
-                Button(
-                    onClick = { onVerifyOnWhatsApp(lastCedula) },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
-                ) {
-                    Text("Sí", color = Color.White)
-                }
-                
-                OutlinedButton(
-                    onClick = onNewSearch,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFD32F2F))
-                ) {
-                    Text("No")
-                }
+                Text("Consultar en el TSJE", color = Color.White)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            OutlinedButton(
+                onClick = onNewSearch,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFD32F2F))
+            ) {
+                Text("Nueva Búsqueda")
             }
         }
         

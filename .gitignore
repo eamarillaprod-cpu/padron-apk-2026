@@ -10,3 +10,9 @@
 local.properties
 .artifacts/
 .kotlin/
+*.jks
+*.keystore
+keystore.properties
+*.hprof
+/app/release/
+

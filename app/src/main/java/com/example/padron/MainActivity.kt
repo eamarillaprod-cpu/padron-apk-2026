@@ -58,8 +58,8 @@ class MainActivity : ComponentActivity() {
                                         popUpTo("search") { inclusive = true }
                                     }
                                 },
-                                onVerifyOnWhatsApp = { cedula ->
-                                    contactWhatsApp(cedula)
+                                onOpenTsjePadron = {
+                                    openTsjePadron()
                                 }
                             )
                         }
@@ -69,10 +69,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun contactWhatsApp(cedula: String) {
-        val message = "Hola! Quisiera saber si el elector con nro de cédula $cedula, vota en otro distrito, o no está inscripto"
-        val phoneNumber = "+595985653945"
-        val url = "https://api.whatsapp.com/send?phone=$phoneNumber&text=${java.net.URLEncoder.encode(message, "UTF-8")}"
+    private fun openTsjePadron() {
+        val url = "https://padron.tsje.gov.py/"
         val intent = Intent(Intent.ACTION_VIEW).apply {
             data = android.net.Uri.parse(url)
         }
@@ -87,13 +85,9 @@ class MainActivity : ComponentActivity() {
             Cédula: ${elector.cedula}
             Apellidos: ${elector.apellidos}
             Nombres: ${elector.nombres}
-            Sexo: ${elector.sexo}
-            Fecha de Nacimiento: ${elector.fecNac}
-            Distrito: ${elector.distrito}
             Local de Votación: ${elector.localVotacion}
             Mesa: ${elector.mesa}
             Orden: ${elector.orden}
-            Tipo de Voto: ${elector.desVoto}
         """.trimIndent()
 
         val intent = Intent(Intent.ACTION_SEND).apply {
